@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La giacca stregata — Missione Interattiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #38bdf8;
+      --accent: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Atkinson Hyperlegible', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--surface-light);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .home-link {
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      border: 2px solid var(--surface-light);
+      padding: 0.45rem 0.9rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+    }
+
+    .home-link:hover { border-color: var(--primary); }
+
+    .brand h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--bg);
+      border: 2px solid var(--surface-light);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .badge.xp { border-color: var(--accent); color: var(--accent); }
+    .badge.streak { border-color: #fb7185; color: #fb7185; }
+    .badge.rank { border-color: var(--primary); color: var(--primary); }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1.25rem 1rem 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--surface-light);
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      flex: 1;
+    }
+
+    .section { display: none; animation: fadeIn 0.2s ease; }
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--surface-light);
+      color: var(--text);
+      border: none;
+      padding: 0.7rem 1.15rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .btn:hover { background: #475569; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-success { background: var(--success); color: #0f172a; }
+    .btn-accent { background: var(--accent); color: #0f172a; }
+
+    /* FLASHCARD SEMPLIFICATA E AFFIDABILE AL 100% */
+    .flashcard-box {
+      min-height: 260px;
+      background: var(--surface);
+      border: 3px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      margin-bottom: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      user-select: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .flashcard-box.is-back {
+      border-color: var(--accent);
+      background: #162238;
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 1rem;
+      left: 1.25rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .flashcard-box.is-back .card-tag {
+      color: var(--accent);
+    }
+
+    .card-main-text {
+      font-size: 1.35rem;
+      font-weight: 700;
+      max-width: 650px;
+    }
+
+    .card-hint {
+      position: absolute;
+      bottom: 0.85rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .highlight { color: var(--accent); font-weight: 700; }
+
+    .card-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* QUIZ & BOSS BATTLE */
+    .quiz-box {
+      background: var(--surface);
+      border: 2px solid var(--surface-light);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--surface-light);
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #172554; }
+    .option-btn.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--success); color: #86efac; }
+    .option-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fca5a5; }
+
+    .feedback-banner {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .boss-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    .hp-bar-bg {
+      width: 100%;
+      height: 18px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      border: 2px solid var(--surface-light);
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      width: 100%;
+      transition: width 0.4s ease;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--surface-light);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="index.html" class="home-link">⬅️ Antologia</a>
+    <div>
+      <h1>La giacca stregata</h1>
+      <p>Scegli tu l'ordine delle prove!</p>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="badge xp">⚡ <span id="xp-val">0</span> XP</div>
+    <div class="badge streak">🔥 <span id="streak-val">0</span></div>
+    <div class="badge rank">🎖️ <span id="rank-val">Sarto Apprendista</span></div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('flashcards', this)">🃏 1. Flashcard del Brano</button>
+  <button class="tab-btn" onclick="switchTab('speed', this)">⚡ 2. Sfida Lampo</button>
+  <button class="tab-btn" onclick="switchTab('boss', this)">🧥 3. Verifica Finale</button>
+</nav>
+
+<main>
+  <!-- SEZIONE 1: FLASHCARDS -->
+  <section id="sec-flashcards" class="section active">
+    <div class="controls-bar">
+      <span id="card-counter" style="font-weight:700;">Carta 1 di 6</span>
+      <button class="btn" onclick="nextCard()">Salta carta ⏭️</button>
+    </div>
+
+    <div class="flashcard-box" id="flashcard-box" onclick="flipCard()">
+      <span class="card-tag" id="card-tag">DOMANDA / ELEMENTO DEL BRANO</span>
+      <div class="card-main-text" id="card-content">Caricamento...</div>
+      <span class="card-hint" id="card-hint">👆 Tocca qui o usa il pulsante "Gira carta" per vedere la risposta</span>
+    </div>
+
+    <div class="card-actions">
+      <button class="btn" onclick="prevCard()">⬅️ Precedente</button>
+      <button class="btn btn-accent" onclick="flipCard()">🔄 Gira carta</button>
+      <button class="btn btn-success" onclick="markCardKnown()">✅ Ho capito (+15 XP)</button>
+      <button class="btn btn-primary" onclick="nextCard()">Prossima ➡️</button>
+    </div>
+  </section>
+
+  <!-- SEZIONE 2: SFIDA LAMPO -->
+  <section id="sec-speed" class="section">
+    <div class="controls-bar">
+      <button class="btn" id="timer-toggle-btn" onclick="toggleTimer()">⏱️ Timer: OFF (Attiva se vuoi)</button>
+      <span id="timer-display" style="font-weight:700; color:var(--accent);">Modalità Senza Stress</span>
+    </div>
+
+    <div class="quiz-box">
+      <div class="question-text" id="speed-q">Domanda</div>
+      <div class="options-grid" id="speed-options"></div>
+      <div class="feedback-banner" id="speed-feedback"></div>
+      <div style="margin-top:1rem; text-align:right;">
+        <button class="btn btn-primary" id="speed-next-btn" style="display:none;" onclick="nextSpeedQ()">Prossima domanda ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 3: VERIFICA FINALE -->
+  <section id="sec-boss" class="section">
+    <div class="quiz-box">
+      <div class="boss-header">
+        <span>🧥 Verifica Finale: Il Segreto della Tasca</span>
+        <span id="boss-hp-text">100 / 100 HP</span>
+      </div>
+      <div class="hp-bar-bg">
+        <div class="hp-bar-fill" id="boss-hp-bar"></div>
+      </div>
+
+      <div id="boss-area">
+        <div class="question-text" id="boss-q">Domanda</div>
+        <div class="options-grid" id="boss-options"></div>
+        <div class="feedback-banner" id="boss-feedback"></div>
+        <div style="margin-top:1rem; text-align:right;">
+          <button class="btn btn-accent" id="boss-next-btn" style="display:none;" onclick="nextBossQ()">Prosegui ⚔️</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  La giacca stregata — Missione Didattica Interattiva
+</footer>
+
+<script>
+  const FLASHCARDS = [
+    {
+      front: "1. L'incontro con il sarto",
+      back: "A una festa il protagonista ammira un abito elegante e scopre il nome del suo sconosciuto <span class='highlight'>sarto: Alfonso Corticella</span>."
+    },
+    {
+      front: "2. Il potere magico della giacca",
+      back: "Ogni volta che il protagonista infila la mano nella <span class='highlight'>tasca destra della giacca</span>, trova una banconota da <span class='highlight'>diecimila lire</span>."
+    },
+    {
+      front: "3. Il terribile prezzo da pagare",
+      back: "Ogni prelievo di denaro coincide con una <span class='highlight'>tragedia o un furto</span> (una rapina, la morte di una vecchietta, un disastro aereo): i soldi provengono dal male."
+    },
+    {
+      front: "4. L'avidità del protagonista",
+      back: "Nonostante il senso di colpa, l'uomo continua a prelevare denaro per diventare <span class='highlight'>ricchissimo</span>, illudendosi di non avere colpe dirette."
+    },
+    {
+      front: "5. La decisione di bruciare la giacca",
+      back: "Dopo una grande sciagura con decine di morti che gli frutta milioni, decide di <span class='highlight'>bruciare la giacca</span> per liberarsi dalla maledizione."
+    },
+    {
+      front: "6. Il finale e la morale del brano",
+      back: "Bruciata la giacca, perde tutte le ricchezze e torna povero, ma la <span class='highlight'>coscienza torna libera</span>. Il denaro ottenuto col male non dà felicità."
+    }
+  ];
+
+  const SPEED_QUESTIONS = [
+    {
+      q: "Come si chiama il misterioso sarto che cuce la giacca?",
+      options: ["Alfonso Corticella", "Giovanni Drogo", "Antonio Sebastiani"],
+      correct: 0,
+      explanation: "Esatto! Alfonso Corticella è un vecchio sarto inquietante e diabolico."
+    },
+    {
+      q: "Cosa trova il protagonista nella tasca destra della giacca?",
+      options: ["Una banconota da diecimila lire ogni volta che infila la mano", "Una chiave d'oro", "Un biglietto con una profezia"],
+      correct: 0,
+      explanation: "Perfetto! La tasca sembra una fonte inesauribile di denaro."
+    },
+    {
+      q: "Da dove arrivano in realtà i soldi che compaiono nella tasca?",
+      options: ["Da furti, rapine e disgrazie che colpiscono altre persone", "Da una banca segreta", "Dal tesoro nascosto del sarto"],
+      correct: 0,
+      explanation: "Esatto! Ogni guadagno del protagonista corrisponde a una perdita o a un dolore altrui."
+    },
+    {
+      q: "Come cerca di giustificarsi all'inizio il protagonista?",
+      options: ["Si convince che non è colpa sua se accadono disgrazie nel mondo", "Dona tutti i soldi in beneficenza", "Restituisce subito la giacca al sarto"],
+      correct: 0,
+      explanation: "Ottimo! L'avidità lo spinge a chiudere gli occhi di fronte alla verità."
+    }
+  ];
+
+  const BOSS_QUESTIONS = [
+    {
+      q: "Qual è il meccanismo che lega la giacca alle notizie dei giornali?",
+      options: [
+        "Ogni volta che il protagonista estrae denaro, sul giornale appare la notizia di un furto o di una tragedia di pari importo",
+        "I giornali parlano direttamente del potere magico della giacca",
+        "Il sarto pubblica annunci segreti sul giornale per avvisarlo"
+      ],
+      correct: 0,
+      explanation: "Colpo critico! La coincidenza tra le cifre prelevate e i fatti di cronaca svela l'origine malvagia del denaro."
+    },
+    {
+      q: "Perché il protagonista decide finalmente di distruggere la giacca?",
+      options: [
+        "Perché una grave sciagura gli porta milioni e capisce di essere complice del male",
+        "Perché la giacca si è strappata ed è passata di moda",
+        "Perché la polizia sta per arrestarlo"
+      ],
+      correct: 0,
+      explanation: "Esatto! Il peso del rimorso diventa insopportabile."
+    },
+    {
+      q: "Cosa succede subito dopo che la giacca viene bruciata in montagna?",
+      options: [
+        "I suoi beni svaniscono, i conti in banca si svuotano e torna alla vita modesta di prima",
+        "Trova un altro abito identico nell'armadio",
+        "Diventa ancora più ricco grazie al sacrificio"
+      ],
+      correct: 0,
+      explanation: "Bravissimo! Tutto ciò che era stato ottenuto con l'inganno scompare nel nulla."
+    },
+    {
+      q: "Qual è il significato profondo del racconto 'La giacca stregata'?",
+      options: [
+        "La ricchezza facile ottenuta a spese degli altri corrompe la coscienza e non dà vera felicità",
+        "Bisogna sempre diffidare dei sarti che lavorano da soli",
+        "Il denaro è l'unica cosa che conta nella vita"
+      ],
+      correct: 0,
+      explanation: "Missione compiuta! Hai analizzato perfettamente il brano e completato la verifica!"
+    }
+  ];
+
+  let xp = 0;
+  let streak = 0;
+  let cardIdx = 0;
+  let showingBack = false;
+  let speedIdx = 0;
+  let bossIdx = 0;
+  let bossHp = 100;
+  let timerActive = false;
+  let timerInterval = null;
+  let secondsLeft = 30;
+
+  function addXP(points) {
+    xp += points;
+    streak++;
+    document.getElementById('xp-val').textContent = xp;
+    document.getElementById('streak-val').textContent = streak;
+    let rank = "Sarto Apprendista";
+    if (xp >= 200) rank = "Coscienza Libera";
+    else if (xp >= 90) rank = "Investigatore";
+    document.getElementById('rank-val').textContent = rank;
+  }
+
+  function resetStreak() {
+    streak = 0;
+    document.getElementById('streak-val').textContent = streak;
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + tab).classList.add('active');
+  }
+
+  // GESTIONE FLASHCARD SEMPLICE E DIRETTA
+  function renderCard() {
+    const c = FLASHCARDS[cardIdx];
+    const box = document.getElementById('flashcard-box');
+    const tag = document.getElementById('card-tag');
+    const content = document.getElementById('card-content');
+    const hint = document.getElementById('card-hint');
+
+    if (showingBack) {
+      box.classList.add('is-back');
+      tag.textContent = "COSA SUCCEDE NEL BRANO (RETRO)";
+      content.innerHTML = c.back;
+      hint.textContent = "👆 Tocca qui per tornare al titolo della carta";
+    } else {
+      box.classList.remove('is-back');
+      tag.textContent = "ELEMENTO DEL BRANO (FRONTE)";
+      content.innerHTML = c.front;
+      hint.textContent = "👆 Tocca qui o premi 'Gira carta' per leggere la spiegazione";
+    }
+    document.getElementById('card-counter').textContent = `Carta ${cardIdx + 1} di ${FLASHCARDS.length}`;
+  }
+
+  function flipCard() {
+    showingBack = !showingBack;
+    renderCard();
+  }
+
+  function nextCard() {
+    cardIdx = (cardIdx + 1) % FLASHCARDS.length;
+    showingBack = false;
+    renderCard();
+  }
+
+  function prevCard() {
+    cardIdx = (cardIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+    showingBack = false;
+    renderCard();
+  }
+
+  function markCardKnown() {
+    addXP(15);
+    nextCard();
+  }
+
+  // TIMER OPZIONALE
+  function toggleTimer() {
+    timerActive = !timerActive;
+    const btn = document.getElementById('timer-toggle-btn');
+    const disp = document.getElementById('timer-display');
+    clearInterval(timerInterval);
+    if (timerActive) {
+      btn.textContent = "⏱️ Timer: ON (Clicca per spegnere)";
+      secondsLeft = 30;
+      disp.textContent = `Tempo: ${secondsLeft}s`;
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        disp.textContent = `Tempo: ${secondsLeft}s`;
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          disp.textContent = "Tempo scaduto! Nessun problema, continua pure.";
+        }
+      }, 1000);
+    } else {
+      btn.textContent = "⏱️ Timer: OFF (Attiva se vuoi)";
+      disp.textContent = "Modalità Senza Stress";
+    }
+  }
+
+  // SFIDA LAMPO
+  function renderSpeedQ() {
+    const item = SPEED_QUESTIONS[speedIdx];
+    document.getElementById('speed-q').textContent = item.q;
+    const optBox = document.getElementById('speed-options');
+    optBox.innerHTML = '';
+    document.getElementById('speed-feedback').style.display = 'none';
+    document.getElementById('speed-next-btn').style.display = 'none';
+
+    item.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.textContent = opt;
+      b.onclick = () => checkSpeed(i, b);
+      optBox.appendChild(b);
+    });
+  }
+
+  function checkSpeed(idx, btn) {
+    const item = SPEED_QUESTIONS[speedIdx];
+    const btns = document.querySelectorAll('#speed-options .option-btn');
+    btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('speed-feedback');
+    fb.style.display = 'block';
+
+    if (idx === item.correct) {
+      btn.classList.add('correct');
+      fb.style.background = 'rgba(34, 197, 94, 0.2)';
+      fb.style.color = '#86efac';
+      fb.textContent = "✅ " + item.explanation;
+      addXP(25);
+    } else {
+      btn.classList.add('wrong');
+      btns[item.correct].classList.add('correct');
+      fb.style.background = 'rgba(239, 68, 68, 0.2)';
+      fb.style.color = '#fca5a5';
+      fb.textContent = "💡 Quasi! La risposta giusta è evidenziata in verde.";
+      resetStreak();
+    }
+    document.getElementById('speed-next-btn').style.display = 'inline-block';
+  }
+
+  function nextSpeedQ() {
+    speedIdx = (speedIdx + 1) % SPEED_QUESTIONS.length;
+    renderSpeedQ();
+  }
+
+  // VERIFICA FINALE
+  function renderBossQ() {
+    if (bossIdx >= BOSS_QUESTIONS.length) {
+      document.getElementById('boss-area').innerHTML = `
+        <div style="text-align:center; padding:1.5rem 0;">
+          <h2 style="color:var(--success); font-size:1.6rem; margin-bottom:0.5rem;">🏆 VERIFICA COMPLETATA!</h2>
+          <p style="font-size:1.15rem; margin-bottom:1.25rem;">Hai totalizzato <strong>${xp} XP</strong> e ottenuto il titolo di <strong>${document.getElementById('rank-val').textContent}</strong>!</p>
+          <a href="index.html" class="btn btn-primary" style="text-decoration:none; display:inline-block; margin-right:0.5rem;">⬅️ Torna all'Antologia</a>
+          <button class="btn" onclick="restartBoss()">Rigioca la Verifica 🔄</button>
+        </div>
+      `;
+      return;
+    }
+
+    const item = BOSS_QUESTIONS[bossIdx];
+    document.getElementById('boss-q').textContent = `Domanda ${bossIdx + 1}/${BOSS_QUESTIONS.length}: ${item.q}`;
+    const optBox = document.getElementById('boss-options');
+    optBox.innerHTML = '';
+    document.getElementById('boss-feedback').style.display = 'none';
+    document.getElementById('boss-next-btn').style.display = 'none';
+
+    item.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.textContent = opt;
+      b.onclick = () => checkBoss(i, b);
+      optBox.appendChild(b);
+    });
+  }
+
+  function checkBoss(idx, btn) {
+    const item = BOSS_QUESTIONS[bossIdx];
+    const btns = document.querySelectorAll('#boss-options .option-btn');
+    btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('boss-feedback');
+    fb.style.display = 'block';
+
+    const dmg = Math.ceil(100 / BOSS_QUESTIONS.length);
+
+    if (idx === item.correct) {
+      btn.classList.add('correct');
+      fb.style.background = 'rgba(34, 197, 94, 0.2)';
+      fb.style.color = '#86efac';
+      fb.textContent = "⚔️ " + item.explanation;
+      bossHp = Math.max(0, bossHp - dmg);
+      document.getElementById('boss-hp-bar').style.width = bossHp + '%';
+      document.getElementById('boss-hp-text').textContent = `${bossHp} / 100 HP`;
+      addXP(40);
+    } else {
+      btn.classList.add('wrong');
+      btns[item.correct].classList.add('correct');
+      fb.style.background = 'rgba(239, 68, 68, 0.2)';
+      fb.style.color = '#fca5a5';
+      fb.textContent = "🛡️ Parata! Guarda la risposta verde e preparati al prossimo turno.";
+      resetStreak();
+    }
+    document.getElementById('boss-next-btn').style.display = 'inline-block';
+  }
+
+  function nextBossQ() {
+    bossIdx++;
+    renderBossQ();
+  }
+
+  function restartBoss() {
+    bossIdx = 0;
+    bossHp = 100;
+    document.getElementById('boss-hp-bar').style.width = '100%';
+    document.getElementById('boss-hp-text').textContent = '100 / 100 HP';
+    document.getElementById('boss-area').innerHTML = `
+      <div class="question-text" id="boss-q"></div>
+      <div class="options-grid" id="boss-options"></div>
+      <div class="feedback-banner" id="boss-feedback"></div>
+      <div style="margin-top:1rem; text-align:right;">
+        <button class="btn btn-accent" id="boss-next-btn" style="display:none;" onclick="nextBossQ()">Prosegui ⚔️</button>
+      </div>
+    `;
+    renderBossQ();
+  }
+
+  // AVVIO IMMEDIATO
+  renderCard();
+  renderSpeedQ();
+  renderBossQ();
+</script>
+</body>
+</html>
