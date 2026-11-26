@@ -168,17 +168,23 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s, background 0.2s;
+      transition: transform 0.1s, background 0.2s, opacity 0.2s;
     }
 
-    .btn:hover { background: #475569; }
-    .btn:active { transform: scale(0.97); }
+    .btn:hover:not(:disabled) { background: #475569; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .btn-primary { background: var(--primary); color: #0f172a; }
-    .btn-primary:hover { background: #7dd3fc; }
+    .btn-primary:hover:not(:disabled) { background: #7dd3fc; }
     .btn-success { background: var(--success); color: #0f172a; }
+    .btn-success:hover:not(:disabled) { background: #4ade80; }
     .btn-accent { background: var(--accent); color: #0f172a; }
+    .btn-accent:hover:not(:disabled) { background: #fbbf24; }
 
-    /* FLASHCARD SEMPLIFICATA E AFFIDABILE AL 100% */
+    /* FLASHCARD SEMPLIFICATA E AFFIDABILE */
     .flashcard-box {
       min-height: 260px;
       background: var(--surface);
@@ -211,6 +217,19 @@
       letter-spacing: 0.05em;
       font-weight: 700;
       color: var(--primary);
+    }
+
+    .card-status-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1.25rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      display: none;
     }
 
     .flashcard-box.is-back .card-tag {
@@ -350,15 +369,16 @@
     </div>
 
     <div class="flashcard-box" id="flashcard-box" onclick="flipCard()">
-      <span class="card-tag" id="card-tag">DOMANDA / ELEMENTO DEL BRANO</span>
+      <span class="card-tag" id="card-tag">ELEMENTO DEL BRANO (FRONTE)</span>
+      <span class="card-status-badge" id="card-status-badge">✅ Punti riscattati</span>
       <div class="card-main-text" id="card-content">Caricamento...</div>
-      <span class="card-hint" id="card-hint">👆 Tocca qui o usa il pulsante "Gira carta" per vedere la risposta</span>
+      <span class="card-hint" id="card-hint">👆 Gira la carta e leggila per sbloccare i punti</span>
     </div>
 
     <div class="card-actions">
       <button class="btn" onclick="prevCard()">⬅️ Precedente</button>
       <button class="btn btn-accent" onclick="flipCard()">🔄 Gira carta</button>
-      <button class="btn btn-success" onclick="markCardKnown()">✅ Ho capito (+15 XP)</button>
+      <button class="btn btn-success" id="btn-claim-xp" onclick="markCardKnown()" disabled>🔒 Gira per sbloccare (+15 XP)</button>
       <button class="btn btn-primary" onclick="nextCard()">Prossima ➡️</button>
     </div>
   </section>
@@ -431,7 +451,7 @@
     },
     {
       front: "6. Il finale e la morale del brano",
-      back: "Bruciata la giacca, perde tutte le ricchezze e torna povero, ma la <span class='highlight'>coscienza torna libera</span>. Il denaro ottenuto col male non dà felicità."
+      back: "Bruciata la giacca, perde tutte le ricchezze e torna povero, ma la <span class='highlight'>coscienza torna finalmente libera</span>. Il denaro ottenuto col male non dà felicità."
     }
   ];
 
@@ -509,6 +529,9 @@
   let streak = 0;
   let cardIdx = 0;
   let showingBack = false;
+  let hasFlippedCurrentCard = false;
+  let completedCards = new Set();
+
   let speedIdx = 0;
   let bossIdx = 0;
   let bossHp = 100;
@@ -539,46 +562,73 @@
     document.getElementById('sec-' + tab).classList.add('active');
   }
 
-  // GESTIONE FLASHCARD SEMPLICE E DIRETTA
+  // GESTIONE FLASHCARD CON SBLOCCO PUNTI SOLO DOPO LETTURA RETRO
   function renderCard() {
     const c = FLASHCARDS[cardIdx];
     const box = document.getElementById('flashcard-box');
     const tag = document.getElementById('card-tag');
     const content = document.getElementById('card-content');
     const hint = document.getElementById('card-hint');
+    const claimBtn = document.getElementById('btn-claim-xp');
+    const statusBadge = document.getElementById('card-status-badge');
+
+    const isAlreadyDone = completedCards.has(cardIdx);
+    statusBadge.style.display = isAlreadyDone ? 'inline-block' : 'none';
 
     if (showingBack) {
       box.classList.add('is-back');
       tag.textContent = "COSA SUCCEDE NEL BRANO (RETRO)";
       content.innerHTML = c.back;
-      hint.textContent = "👆 Tocca qui per tornare al titolo della carta";
+      hint.textContent = "👆 Tocca qui per tornare al fronte della carta";
     } else {
       box.classList.remove('is-back');
       tag.textContent = "ELEMENTO DEL BRANO (FRONTE)";
       content.innerHTML = c.front;
-      hint.textContent = "👆 Tocca qui o premi 'Gira carta' per leggere la spiegazione";
+      hint.textContent = isAlreadyDone 
+        ? "👆 Tocca per rileggere la spiegazione" 
+        : "👆 Gira la carta e leggila per sbloccare i +15 XP";
     }
+
+    // Gestione stato del pulsante punti
+    if (isAlreadyDone) {
+      claimBtn.disabled = true;
+      claimBtn.textContent = "✔️ Punti già presi";
+    } else if (hasFlippedCurrentCard) {
+      claimBtn.disabled = false;
+      claimBtn.textContent = "✅ Ho capito (+15 XP)";
+    } else {
+      claimBtn.disabled = true;
+      claimBtn.textContent = "🔒 Gira per sbloccare (+15 XP)";
+    }
+
     document.getElementById('card-counter').textContent = `Carta ${cardIdx + 1} di ${FLASHCARDS.length}`;
   }
 
   function flipCard() {
     showingBack = !showingBack;
+    if (showingBack) {
+      hasFlippedCurrentCard = true;
+    }
     renderCard();
   }
 
   function nextCard() {
     cardIdx = (cardIdx + 1) % FLASHCARDS.length;
     showingBack = false;
+    hasFlippedCurrentCard = false;
     renderCard();
   }
 
   function prevCard() {
     cardIdx = (cardIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
     showingBack = false;
+    hasFlippedCurrentCard = false;
     renderCard();
   }
 
   function markCardKnown() {
+    if (!hasFlippedCurrentCard || completedCards.has(cardIdx)) return;
+    completedCards.add(cardIdx);
     addXP(15);
     nextCard();
   }
