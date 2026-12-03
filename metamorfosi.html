@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>METAMORFOSI • Missione Lampo</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & VARIABILI (Zero Muri di Testo, Alto Contrasto DOP/ADHD)
+       ========================================================================== */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F1F5F9;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-subtle: #CBD5E1;
+
+      --brand-primary: #7C3AED;
+      --brand-dark: #4C1D95;
+      --brand-soft: #F3E8FF;
+
+      --gold-bg: #FEF3C7;
+      --gold-border: #F59E0B;
+      --gold-text: #92400E;
+
+      --green-bg: #DCFCE7;
+      --green-border: #16A34A;
+      --green-text: #14532D;
+
+      --orange-bg: #FFEDD5;
+      --orange-border: #EA580C;
+      --orange-text: #7C2D12;
+
+      --sky-bg: #E0F2FE;
+      --sky-border: #0284C7;
+      --sky-text: #0C4A6E;
+
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: Verdana, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 50px;
+      border-radius: var(--radius-lg);
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       2. HEADER FISSO CON HUD XP & DOWNLOAD PER GITHUB
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid #DDD6FE;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4C1D95, #7C3AED);
+      color: #FFFFFF;
+      font-size: 1.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    .brand-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      border: 2px solid;
+    }
+
+    .pill-xp {
+      background: var(--brand-soft);
+      border-color: #C4B5FD;
+      color: var(--brand-dark);
+    }
+
+    .pill-streak {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+      color: var(--gold-text);
+    }
+
+    .btn-download {
+      background: #16A34A;
+      color: #FFFFFF;
+      border: 2px solid #14532D;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.82rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-download:hover {
+      background: #15803D;
+    }
+
+    /* ==========================================================================
+       3. CONTAINER & NAVIGAZIONE A 3 STEP BREVI
+       ========================================================================== */
+    .main-container {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.1rem 1rem 3rem;
+      flex: 1;
+    }
+
+    .control-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.55rem 0.85rem;
+    }
+
+    .freedom-note {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      min-height: 36px;
+      padding: 0.3rem 0.75rem;
+      border: none;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active {
+      background: #0F172A;
+      color: #FFFFFF;
+    }
+
+    .mode-btn.turbo.active {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .nav-tab {
+      background: var(--bg-card);
+      border: 3px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.8rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      text-align: center;
+    }
+
+    .nav-tab:hover {
+      border-color: #C4B5FD;
+      color: var(--text-main);
+    }
+
+    .nav-tab.active {
+      background: var(--brand-primary);
+      border-color: var(--brand-dark);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .tab-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .tab-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .view-panel {
+      display: none;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. STEP 1: VIDEO + 3 INDIZI RAPIDI
+       ========================================================================== */
+    .video-stage {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 3px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .video-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .video-badge {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      border: 2px solid #C4B5FD;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .yt-link-fallback {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #DC2626;
+      text-decoration: none;
+      background: #FEF2F2;
+      border: 2px solid #FECACA;
+      padding: 0.35rem 0.75rem;
+      border-radius: 10px;
+    }
+
+    .yt-link-fallback:hover {
+      background: #FEE2E2;
+    }
+
+    .video-launch-card {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 60%, #4C1D95 100%);
+      border: 4px solid #7C3AED;
+      border-radius: var(--radius-xl);
+      padding: 2rem 1.35rem;
+      text-align: center;
+      color: #FFFFFF;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .video-launch-icon {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 0.9rem;
+      border-radius: 50%;
+      background: #EF4444;
+      border: 4px solid #FFFFFF;
+      color: #FFFFFF;
+      font-size: 2.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.45);
+    }
+
+    .video-launch-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 0.4rem;
+    }
+
+    .video-launch-sub {
+      font-size: 0.9rem;
+      color: #DDD6FE;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-youtube-giant {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      background: #EF4444;
+      color: #FFFFFF;
+      text-decoration: none;
+      border: 3px solid #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.65rem;
+      font-size: 1.05rem;
+      font-weight: 900;
+      min-height: 58px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-youtube-giant:hover {
+      background: #DC2626;
+      transform: translateY(-2px);
+    }
+
+    .clues-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .clue-pill {
+      background: var(--bg-soft);
+      border: 2px solid var(--border-subtle);
+      border-left: 5px solid var(--brand-primary);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .btn-action-main {
+      width: 100%;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      border: 3px solid var(--brand-dark);
+      font-size: 1.02rem;
+      padding: 0.95rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-action-main:hover {
+      background: #6D28D9;
+    }
+
+    /* ==========================================================================
+       5. STEP 2: SFIDA LAMPO (8 ROUND VELOCI)
+       ========================================================================== */
+    .arena-box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 3px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 1.4rem 1.2rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .arena-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .round-badge {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 2px solid #C4B5FD;
+    }
+
+    .combo-badge {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--orange-text);
+      background: var(--orange-bg);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 2px solid var(--orange-border);
+    }
+
+    .turbo-timer {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: #DC2626;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .turbo-timer.show {
+      display: inline-block;
+    }
+
+    .progress-rail {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #7C3AED, #16A34A);
+      transition: width 0.3s ease;
+    }
+
+    .challenge-prompt {
+      background: var(--bg-soft);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem 1rem;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #0F172A;
+      text-align: center;
+      margin-bottom: 1.1rem;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .choice-btn {
+      background: #FFFFFF;
+      border: 3px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      padding: 0.95rem 0.75rem;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--brand-primary);
+      background: var(--brand-soft);
+      transform: translateY(-2px);
+    }
+
+    .choice-btn.correct {
+      background: var(--green-bg) !important;
+      border-color: var(--green-border) !important;
+      color: var(--green-text) !important;
+    }
+
+    .choice-btn.dodged {
+      background: #F1F5F9 !important;
+      border-color: #94A3B8 !important;
+      color: #64748B !important;
+      opacity: 0.65;
+    }
+
+    .arena-feedback {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-align: center;
+      display: none;
+    }
+
+    .arena-feedback.show {
+      display: block;
+      animation: popIn 0.2s ease;
+    }
+
+    .arena-feedback.win {
+      background: var(--green-bg);
+      border: 2px solid var(--green-border);
+      color: var(--green-text);
+    }
+
+    .arena-feedback.nudge {
+      background: var(--orange-bg);
+      border: 2px solid var(--orange-border);
+      color: var(--orange-text);
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.6rem 1rem;
+      font-size: 0.88rem;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--brand-primary);
+      background: var(--brand-soft);
+    }
+
+    .rank-box {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border: 3px solid var(--gold-border);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
+      margin: 1rem 0;
+      text-align: center;
+    }
+
+    .score-report {
+      background: #0F172A;
+      color: #FDE68A;
+      padding: 0.95rem;
+      border-radius: var(--radius-md);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      text-align: left;
+      white-space: pre-wrap;
+      margin-bottom: 1rem;
+    }
+
+    /* ==========================================================================
+       6. STEP 3: MAPPA ORALE IN 3 BOX (ZERO STRESS)
+       ========================================================================== */
+    .oral-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .giant-box {
+      border-radius: var(--radius-xl);
+      padding: 1.25rem 1.35rem;
+      border: 3px solid;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s;
+    }
+
+    .giant-box:hover {
+      transform: translateY(-2px);
+    }
+
+    .box-sky {
+      background: var(--sky-bg);
+      border-color: var(--sky-border);
+      color: var(--sky-text);
+    }
+
+    .box-green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .box-orange {
+      background: var(--orange-bg);
+      border-color: var(--orange-border);
+      color: var(--orange-text);
+    }
+
+    .gbox-head {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.35rem;
+      opacity: 0.85;
+    }
+
+    .gbox-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .giant-box.hidden-mode .gbox-val {
+      background: rgba(15, 23, 42, 0.14);
+      color: transparent;
+      border-radius: 8px;
+      user-select: none;
+    }
+
+    .giant-box.hidden-mode::after {
+      content: '👁️ Tocca per svelare';
+      position: absolute;
+      bottom: 16px;
+      left: 22px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    .speech-card {
+      background: var(--brand-soft);
+      border: 3px solid var(--brand-primary);
+      border-radius: var(--radius-xl);
+      padding: 1.2rem 1.3rem;
+      color: var(--brand-dark);
+    }
+
+    .btn-exam-toggle {
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 2px solid #0F172A;
+      padding: 0.75rem 1.2rem;
+      font-size: 0.92rem;
+    }
+
+    .btn-exam-toggle.active {
+      background: #D97706;
+      border-color: #92400E;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 2px solid #A855F7;
+      padding: 0.7rem 1.1rem;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-md);
+      transform: translateY(150%);
+      opacity: 0;
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 560px) {
+      .nav-tab { padding: 0.65rem 0.3rem; }
+      .tab-title { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       HEADER FISSO CON XP, STREAK E DOWNLOAD PER GITHUB
+       ========================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <div class="brand-logo">🪲</div>
+        <div>
+          <div class="brand-title">LA METAMORFOSI • MISSIONE LAMPO</div>
+          <div class="brand-tag">Video + Sfida Veloce + Mappa Orale • Zero muri di testo</div>
+        </div>
+      </div>
+
+      <div class="hud-bar">
+        <div class="hud-pill pill-xp">⚡ <span id="uiXp">0</span> XP</div>
+        <div class="hud-pill pill-streak">🔥 x<span id="uiStreak">0</span></div>
+        <button type="button" class="btn-download" onclick="downloadHtmlFile()">
+          ⬇️ Scarica metamorfosi.html
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       CONTENITORE PRINCIPALE
+       ========================================================================== -->
+  <main class="main-container">
+    <!-- Barra Autonomia & Selettore Relax / Turbo 60s -->
+    <div class="control-strip">
+      <div class="freedom-note">🕹️ Scegli tu: guarda il video breve, fai i 7 round lampo o ripassa l'orale!</div>
+      <div class="mode-switch" role="group" aria-label="Modalità di gioco">
+        <button type="button" class="mode-btn active" id="btnModeRelax" onclick="setGameMode('relax')">
+          😎 Relax
+        </button>
+        <button type="button" class="mode-btn turbo" id="btnModeTurbo" onclick="setGameMode('turbo')">
+          ⏱️ Turbo 60s
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigazione a 3 Step Brevi -->
+    <nav class="nav-tabs" aria-label="Fasi dell'attività">
+      <button type="button" class="nav-tab active" data-tab="video" onclick="switchTab('video')">
+        <span class="tab-title">🎬 1. GUARDA IL VIDEO</span>
+        <span class="tab-sub">Breve + 3 Indizi</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">
+        <span class="tab-title">⚡ 2. SFIDA LAMPO (7)</span>
+        <span class="tab-sub">Domande veloci</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="oral" onclick="switchTab('oral')">
+        <span class="tab-title">🗺️ 3. MAPPA ORALE</span>
+        <span class="tab-sub">3 Box per l'interrogazione</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================================
+         STEP 1: VIDEO YOUTUBE + 3 INDIZI VISIVI
+         ======================================================================== -->
+    <section id="panel-video" class="view-panel active">
+      <div class="video-stage">
+        <div class="video-head">
+          <span class="video-badge">🎬 MISSIONE VIDEO • OSSERVA E SCOPRI</span>
+        </div>
+
+        <div class="video-launch-card">
+          <div class="video-launch-icon">▶️</div>
+          <div class="video-launch-title">Guarda il video: "La Metamorfosi"</div>
+          <div class="video-launch-sub">Tocca il pulsante rosso per aprire il video direttamente su YouTube, poi torna qui per la sfida!</div>
+          <a href="https://www.youtube.com/watch?v=4mGSwClO8c8" target="_blank" rel="noopener noreferrer" class="btn-youtube-giant">
+            🎬 GUARDA IL VIDEO SU YOUTUBE
+          </a>
+        </div>
+
+        <div class="clues-grid">
+          <div class="clue-pill">👀 Indizio 1: Guarda CHI è il protagonista e come si sveglia</div>
+          <div class="clue-pill">🏠 Indizio 2: Osserva come reagiscono i suoi FAMILIARI</div>
+          <div class="clue-pill">💡 Indizio 3: Cerca il SIGNIFICATO nascosto della trasformazione</div>
+        </div>
+
+        <button type="button" class="btn-action-main" onclick="completeVideoStep()">
+          ✅ HO VISTO IL VIDEO (+20 XP) • VAI ALLA SFIDA LAMPO ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         STEP 2: SFIDA LAMPO (7 ROUND VELOCI)
+         ======================================================================== -->
+    <section id="panel-quiz" class="view-panel">
+      <div class="arena-box" id="quizArena"></div>
+    </section>
+
+    <!-- ========================================================================
+         STEP 3: MAPPA ORALE (3 BOX + PROVA INTERROGAZIONE)
+         ======================================================================== -->
+    <section id="panel-oral" class="view-panel">
+      <div class="oral-wrap" id="oralWrap"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">⚡ +15 XP!</div>
+
+  <script>
+    /* ==========================================================================
+       1. STATO GLOBALE
+       ========================================================================== */
+    const state = {
+      xp: 0,
+      streak: 0,
+      videoWatched: false,
+      mode: 'relax',
+      qIdx: 0,
+      cleanHits: 0,
+      qCleared: false,
+      qHadMiss: false,
+      turboSeconds: 60,
+      turboTimerId: null,
+      turboExpired: false,
+      examHideMode: false,
+      revealedBoxes: new Set()
+    };
+
+    /* ==========================================================================
+       2. DATABASE 7 DOMANDE LAMPO SUL VIDEO & SULLA METAMORFOSI
+       ========================================================================== */
+    const QUIZ_ROUNDS = [
+      {
+        prompt: '1/7 • Chi è il protagonista che si sveglia trasformato?',
+        options: [
+          { label: '🧳 Gregor Samsa (un commesso viaggiatore)', ok: true },
+          { label: '👑 Un re antico', ok: false }
+        ],
+        hint: 'Si chiama Gregor Samsa e lavorava tantissimo per mantenere la famiglia!'
+      },
+      {
+        prompt: '2/7 • In cosa si ritrova trasformato una mattina nel suo letto?',
+        options: [
+          { label: '🐺 In un lupo', ok: false },
+          { label: '🪲 In un enorme insetto', ok: true }
+        ],
+        hint: 'Ha una corazza dura sulla schiena e tante piccole zampette!'
+      },
+      {
+        prompt: '3/7 • Qual è il primo pensiero di Gregor appena si sveglia?',
+        options: [
+          { label: '🚆 «Oddio, ho perso il treno per andare a lavorare!»', ok: true },
+          { label: '🏖️ «Che bello, oggi vado in vacanza!»', ok: false }
+        ],
+        hint: 'Anche da insetto, la sua ossessione resta il lavoro e il dovere!'
+      },
+      {
+        prompt: '4/7 • Come reagiscono i genitori e il capo quando lo vedono?',
+        options: [
+          { label: '🤗 Lo abbracciano e lo aiutano subito', ok: false },
+          { label: '🚪 Si spaventano, provano disgusto e lo chiudono in camera', ok: true }
+        ],
+        hint: 'Lo isolano nella sua stanza perché ora è "diverso" e non può più portare soldi a casa.'
+      },
+      {
+        prompt: '5/7 • Chi è l’autore famoso che ha scritto "La metamorfosi"?',
+        options: [
+          { label: '✍️ Franz Kafka', ok: true },
+          { label: '✍️ Dante Alighieri', ok: false }
+        ],
+        hint: 'È Franz Kafka (da cui deriva l’aggettivo "kafkiano")!'
+      },
+      {
+        prompt: '6/7 • Cosa rappresenta davvero la trasformazione in insetto?',
+        options: [
+          { label: '🧠 Chi si sente "diverso", solo o giudicato solo per quanto produce', ok: true },
+          { label: '🔬 Un esperimento scientifico riuscito', ok: false }
+        ],
+        hint: 'È una metafora: quando non sei più "utile" agli altri, rischi di essere emarginato.'
+      },
+      {
+        prompt: '7/7 • Come si comporta la famiglia dopo che Gregor viene isolato?',
+        options: [
+          { label: '💔 Lo dimenticano sempre di più fino a considerarlo un peso', ok: true },
+          { label: '🎉 Fanno una festa in suo onore', ok: false }
+        ],
+        hint: 'Purtroppo smettono di vederlo come un figlio/fratello e lo trattano come un problema.'
+      }
+    ];
+
+    /* ==========================================================================
+       3. HUD, TOAST, NAVIGAZIONE & MODALITÀ RELAX / TURBO 60s
+       ========================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function addXP(pts, msg) {
+      state.xp += pts;
+      document.getElementById('uiXp').textContent = state.xp;
+      showToast(msg || `⚡ +${pts} XP!`);
+    }
+
+    function updateStreak(ok) {
+      state.streak = ok ? state.streak + 1 : 0;
+      document.getElementById('uiStreak').textContent = state.streak;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.view-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+      });
+
+      if (tabName === 'quiz' && state.mode === 'turbo' && state.qIdx < QUIZ_ROUNDS.length && !state.turboExpired) {
+        startTurboTimer();
+      } else {
+        stopTurboTimer();
+      }
+    }
+
+    function setGameMode(newMode) {
+      state.mode = newMode;
+      document.getElementById('btnModeRelax').classList.toggle('active', newMode === 'relax');
+      document.getElementById('btnModeTurbo').classList.toggle('active', newMode === 'turbo');
+
+      if (newMode === 'turbo') {
+        state.turboExpired = false;
+        showToast('⏱️ Modalità Turbo 60s attivata!');
+        if (document.getElementById('panel-quiz').classList.contains('active')) {
+          startTurboTimer();
+        }
+      } else {
+        stopTurboTimer();
+        state.turboExpired = false;
+        showToast('😎 Modalità Relax: nessuna fretta!');
+      }
+      renderQuiz();
+    }
+
+    function startTurboTimer() {
+      stopTurboTimer();
+      state.turboSeconds = 60;
+      state.turboExpired = false;
+      state.turboTimerId = setInterval(() => {
+        state.turboSeconds--;
+        const badge = document.getElementById('turboTimerBadge');
+        if (badge) badge.textContent = `⏱️ ${state.turboSeconds}s`;
+        if (state.turboSeconds <= 0) {
+          stopTurboTimer();
+          state.turboExpired = true;
+          renderQuiz();
+        }
+      }, 1000);
+    }
+
+    function stopTurboTimer() {
+      if (state.turboTimerId) {
+        clearInterval(state.turboTimerId);
+        state.turboTimerId = null;
+      }
+    }
+
+    function completeVideoStep() {
+      if (!state.videoWatched) {
+        state.videoWatched = true;
+        addXP(20, '🎬 Video completato! +20 XP');
+      }
+      switchTab('quiz');
+    }
+
+    /* ==========================================================================
+       4. STEP 2: SFIDA LAMPO (7 ROUND)
+       ========================================================================== */
+    function renderQuiz() {
+      const arena = document.getElementById('quizArena');
+      const total = QUIZ_ROUNDS.length;
+
+      if (state.turboExpired && state.qIdx < total) {
+        arena.innerHTML = `
+          <div style="text-align:center; padding:1rem;">
+            <div style="font-size:3rem;">⏱️</div>
+            <h2 style="font-size:1.35rem; font-weight:900; margin:0.4rem 0;">Tempo Scaduto nella Turbo 60s!</h2>
+            <p style="color:var(--text-muted); font-weight:700; margin-bottom:1.1rem;">
+              Sei arrivato alla domanda ${state.qIdx + 1}/${total}. Riprova oppure passa a Relax!
+            </p>
+            <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="btn-action-main" style="width:auto;" onclick="restartQuiz()">🔄 Riprova 60s</button>
+              <button type="button" class="btn-ghost" onclick="setGameMode('relax')">😎 Continua in Relax</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.qIdx >= total) {
+        renderQuizFinish(arena);
+        return;
+      }
+
+      const r = QUIZ_ROUNDS[state.qIdx];
+      const pct = Math.round((state.qIdx / total) * 100);
+
+      arena.innerHTML = `
+        <div class="arena-hud">
+          <span class="round-badge">DOMANDA ${state.qIdx + 1} / ${total}</span>
+          <span class="turbo-timer ${state.mode === 'turbo' ? 'show' : ''}" id="turboTimerBadge">⏱️ ${state.turboSeconds}s</span>
+          <span class="combo-badge">🔥 Serie x${Math.max(1, state.streak)}</span>
+        </div>
+
+        <div class="progress-rail">
+          <div class="progress-bar" style="width:${pct}%;"></div>
+        </div>
+
+        <div class="challenge-prompt">${r.prompt}</div>
+
+        <div class="choices-grid">
+          ${r.options.map((opt, idx) => `
+            <button type="button" class="choice-btn" id="qbtn-${idx}" ${state.qCleared ? 'disabled' : ''} onclick="answerQuiz(${idx})">
+              ${opt.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="arena-feedback" id="quizFb"></div>
+
+        ${state.qCleared ? `
+          <div style="margin-top:1rem;">
+            <button type="button" class="btn-action-main" onclick="nextQuizRound()">
+              ${state.qIdx === total - 1 ? '🏆 VEDI RISULTATO FINALE' : 'PROSSIMA DOMANDA ➡️'}
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function answerQuiz(idx) {
+      if (state.qCleared) return;
+      const r = QUIZ_ROUNDS[state.qIdx];
+      const chosen = r.options[idx];
+
+      if (chosen.ok) {
+        state.qCleared = true;
+        if (!state.qHadMiss) state.cleanHits++;
+        updateStreak(true);
+        addXP(15, '💥 Risposta esatta! +15 XP');
+        renderQuiz();
+        const btn = document.getElementById(`qbtn-${idx}`);
+        if (btn) btn.classList.add('correct');
+        const fb = document.getElementById('quizFb');
+        fb.className = 'arena-feedback show win';
+        fb.textContent = `✅ Esatto! ${r.hint}`;
+      } else {
+        state.qHadMiss = true;
+        updateStreak(false);
+        const btn = document.getElementById(`qbtn-${idx}`);
+        if (btn) {
+          btn.classList.add('dodged');
+          btn.disabled = true;
+        }
+        const fb = document.getElementById('quizFb');
+        fb.className = 'arena-feedback show nudge';
+        fb.textContent = `💡 Indizio: ${r.hint}`;
+      }
+    }
+
+    function nextQuizRound() {
+      state.qIdx++;
+      state.qCleared = false;
+      state.qHadMiss = false;
+      renderQuiz();
+    }
+
+    function restartQuiz() {
+      state.qIdx = 0;
+      state.cleanHits = 0;
+      state.qCleared = false;
+      state.qHadMiss = false;
+      state.turboExpired = false;
+      if (state.mode === 'turbo') startTurboTimer();
+      renderQuiz();
+    }
+
+    function renderQuizFinish(arena) {
+      stopTurboTimer();
+      const dateStr = new Date().toLocaleDateString('it-IT');
+      const report =
+`=== LA METAMORFOSI • RISULTATO ===
+Data: ${dateStr}
+Video guardato: ${state.videoWatched ? 'Sì' : 'In corso'}
+Risposte al 1° colpo: ${state.cleanHits}/7 (7/7 completate)
+Punti XP Totali: ${state.xp} XP
+==================================`;
+
+      arena.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:3.2rem;">🏆</div>
+          <h2 style="font-size:1.4rem; font-weight:900; margin-top:0.3rem;">SFIDA LAMPO COMPLETATA!</h2>
+
+          <div class="rank-box">
+            <div style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:var(--gold-text);">Punteggio Raggiunto</div>
+            <div style="font-size:1.45rem; font-weight:900; color:#0F172A; margin:0.2rem 0;">${state.cleanHits} / 7 al primo colpo</div>
+            <div style="font-size:0.86rem; font-weight:800; color:var(--gold-text);">${state.xp} XP guadagnati</div>
+          </div>
+
+          <pre id="quizReportText" class="score-report">${report}</pre>
+
+          <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn-download" style="min-height:50px; font-size:0.9rem; padding:0.75rem 1.2rem;" onclick="copyQuizReport()">
+              📋 Copia risultato per il prof
+            </button>
+            <button type="button" class="btn-action-main" style="width:auto;" onclick="switchTab('oral')">
+              🗺️ Vai alla Mappa Orale ➡️
+            </button>
+            <button type="button" class="btn-ghost" onclick="restartQuiz()">
+              🔄 Rigioca
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyQuizReport() {
+      const text = document.getElementById('quizReportText').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Risultato copiato negli appunti!');
+      } catch (e) {
+        showToast('Seleziona e copia il riquadro nero');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==========================================================================
+       5. STEP 3: MAPPA ORALE IN 3 BOX (ZERO STRESS)
+       ========================================================================== */
+    function toggleExamHideMode() {
+      state.examHideMode = !state.examHideMode;
+      state.revealedBoxes = new Set();
+      renderOral();
+    }
+
+    function revealBox(key) {
+      if (!state.examHideMode) return;
+      state.revealedBoxes.add(key);
+      renderOral();
+    }
+
+    function renderOral() {
+      const wrap = document.getElementById('oralWrap');
+      const h1 = state.examHideMode && !state.revealedBoxes.has('b1');
+      const h2 = state.examHideMode && !state.revealedBoxes.has('b2');
+      const h3 = state.examHideMode && !state.revealedBoxes.has('b3');
+
+      wrap.innerHTML = `
+        <div class="giant-box box-sky ${h1 ? 'hidden-mode' : ''}" onclick="revealBox('b1')">
+          <div class="gbox-head">1️⃣ CHI È & COSA SUCCEDE (FRANZ KAFKA)</div>
+          <div class="gbox-val">Gregor Samsa si sveglia trasformato in un enorme insetto e non riesce più ad andare a lavorare.</div>
+        </div>
+
+        <div class="giant-box box-green ${h2 ? 'hidden-mode' : ''}" onclick="revealBox('b2')">
+          <div class="gbox-head">2️⃣ COME REAGISCE LA FAMIGLIA</div>
+          <div class="gbox-val">Genitori e sorella provano disgusto e paura: lo chiudono in camera perché non porta più soldi a casa.</div>
+        </div>
+
+        <div class="giant-box box-orange ${h3 ? 'hidden-mode' : ''}" onclick="revealBox('b3')">
+          <div class="gbox-head">3️⃣ IL SIGNIFICATO (LA METAFORA)</div>
+          <div class="gbox-val">L’insetto rappresenta chi si sente "diverso", solo o escluso dalla società quando non produce più.</div>
+        </div>
+
+        <div class="speech-card">
+          <div style="font-size:0.78rem; font-weight:900; text-transform:uppercase; margin-bottom:0.3rem; opacity:0.85;">
+            🗣️ Frase-Bomba pronta da dire all'interrogazione:
+          </div>
+          <div style="font-size:1.05rem; font-weight:900;">
+            «Ne "La metamorfosi" di Kafka, Gregor Samsa si trasforma in un insetto e viene isolato dalla famiglia: è il simbolo di chi viene emarginato perché considerato diverso o inutile.»
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <button type="button" class="btn-exam-toggle ${state.examHideMode ? 'active' : ''}" onclick="toggleExamHideMode()">
+            ${state.examHideMode ? '👁️ Mostra tutto (Disattiva prova)' : '👁️ Prova Interrogazione (Nascondi parole chiave)'}
+          </button>
+          <button type="button" class="btn-download" style="min-height:50px;" onclick="downloadHtmlFile()">
+            ⬇️ Scarica metamorfosi.html per GitHub
+          </button>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       6. DOWNLOAD DIRETTO DEL FILE METAMORFOSI.HTML PER GITHUB
+       ========================================================================== */
+    function downloadHtmlFile() {
+      try {
+        const htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'metamorfosi.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('⬇️ File metamorfosi.html scaricato!');
+      } catch (e) {
+        showToast('Usa Ctrl+S (o Cmd+S) per salvare la pagina');
+      }
+    }
+
+    /* ==========================================================================
+       7. INIZIALIZZAZIONE
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuiz();
+      renderOral();
+    });
+  </script>
+</body>
+</html>
